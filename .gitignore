@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+test-results/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+# Generated code
+packages/api-contract/generated/
+apps/backend/internal/entrypoints/client/api/api.gen.go
+apps/backend/bin/

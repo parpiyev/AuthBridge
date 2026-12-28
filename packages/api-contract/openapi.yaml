@@ -1,0 +1,680 @@
+openapi: 3.0.3
+info:
+  title: AuthBridge API
+  version: 1.0.0
+  description: |
+    Sign-up and sign-in with Google, Facebook, Telegram, or email and password.
+
+    - The session lives in the HttpOnly cookie `session`.
+    - Requests that change data are accepted only from the app's own origin (403 `FORBIDDEN_ORIGIN`).
+    - `Accept-Language` (`uz`, `ru`, `en`) selects the language of outgoing emails; the default is `uz`.
+    - Requests that change the signed-in account name it in the header `X-Account-Id`. When the browser is signed in to another account by now (another tab), nothing changes: 409 `ACCOUNT_CHANGED`.
+    - Outside development the cookies carry the prefix `__Host-`.
+    - "Recent sign-in" means a sign-in within the last 10 minutes; otherwise 403 `REAUTHENTICATION_REQUIRED`.
+servers:
+  - url: /api/v1
+tags:
+  - name: signups
+  - name: sessions
+  - name: password-resets
+  - name: oauth
+  - name: me
+
+paths:
+  /signups:
+    post:
+      tags: [signups]
+      operationId: createSignup
+      summary: Start signing up with email and password, send a 6-digit code
+      description: The answer is the same when the email already has an account; the email then says so instead of carrying a code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignupCreate' }
+      responses:
+        '201':
+          description: Code sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailChallenge' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /signups/{id}/codes:
+    post:
+      tags: [signups]
+      operationId: resendSignupCode
+      summary: Send a new code, at most once in 60 seconds
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '201':
+          description: New code sent, the old one no longer works
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailChallenge' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`TOO_MANY_CODES`: this challenge has no codes left, start again'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /signups/{id}/verification:
+    post:
+      tags: [signups]
+      operationId: verifySignup
+      summary: Check the code, create the account and sign in
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CodeSubmit' }
+      responses:
+        '201':
+          description: Account created, session cookie set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400':
+          description: '`VALIDATION_FAILED`, `INVALID_CODE`, or `CODE_EXPIRED` (too old or 5 wrong attempts)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`EMAIL_TAKEN`: the email was confirmed by another account in the meantime'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /sessions:
+    post:
+      tags: [sessions]
+      operationId: createSession
+      summary: Sign in with email and password
+      description: |
+        An ordinary sign-in forgets a pending identity link. With `completesPendingLink` it completes the link when the signed-in account is its target;
+        if the link has expired, the person is signed in and `identities` does not have the provider.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionCreate' }
+      responses:
+        '201':
+          description: Signed in, session cookie set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: '`INVALID_CREDENTIALS`: wrong email or password, never says which'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /sessions/current:
+    delete:
+      tags: [sessions]
+      operationId: deleteCurrentSession
+      summary: Sign out; succeeds without a session too
+      responses:
+        '204': { description: Signed out }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /password-resets:
+    post:
+      tags: [password-resets]
+      operationId: createPasswordReset
+      summary: Ask for a password reset link
+      description: The answer is the same whether or not a confirmed account exists. The link is `{PUBLIC_URL}/reset-password#token=...`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetCreate' }
+      responses:
+        '202': { description: Accepted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /password-resets/current:
+    put:
+      tags: [password-resets]
+      operationId: completePasswordReset
+      summary: Set a new password by the token, close all older sessions and sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetComplete' }
+      responses:
+        '200':
+          description: Password saved, session cookie set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400':
+          description: '`VALIDATION_FAILED`, `PASSWORD_TOO_COMMON` or `INVALID_RESET_TOKEN` (unknown, used or older than 30 minutes)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /oauth/{provider}/authorization:
+    get:
+      tags: [oauth]
+      operationId: startOauth
+      summary: Redirect the browser to Google, Facebook or Telegram
+      description: |
+        Opened as a page, not with fetch. Intents:
+
+        - `signin` signs in or creates an account; forgets a pending link
+        - `link` connects the provider to the signed-in account; needs a recent sign-in
+        - `reauthenticate` signs in again to the signed-in account; never creates or opens another one
+        - `confirm-link` signs in to the target of the pending link and completes it; never creates or opens another one
+
+        `link` and `reauthenticate` name the account in `account`.
+
+        Problems are redirects too: `PROVIDER_UNAVAILABLE` to `/login`, or to `/account` for `link` and `/link` for `confirm-link`;
+        `/login?error=UNAUTHENTICATED` without a session for `link` and `reauthenticate`; `/login?error=REAUTHENTICATION_REQUIRED` for `link`;
+        `/account?error=ACCOUNT_CHANGED` when `account` is not the signed-in one; `/login?error=LINK_EXPIRED` for `confirm-link` without a pending link.
+      parameters:
+        - $ref: '#/components/parameters/Provider'
+        - name: intent
+          in: query
+          schema: { type: string, enum: [signin, link, reauthenticate, confirm-link], default: signin }
+        - name: account
+          in: query
+          description: Id of the account the page shows; required for `link` and `reauthenticate`
+          schema: { type: string, format: uuid }
+      responses:
+        '303':
+          description: Redirect to the provider
+          headers:
+            Location: { schema: { type: string } }
+
+  /oauth/{provider}/callback:
+    get:
+      tags: [oauth]
+      operationId: finishOauth
+      summary: Return from the provider
+      description: |
+        Always answers with a redirect inside the app:
+
+        - `/account` — signed in or account created
+        - `/account?linked={provider}` — provider linked, by `link` or `confirm-link`
+        - `/link` — the email belongs to a confirmed account; its owner has to sign in once
+        - `/account?error=LINK_EXPIRED` — `confirm-link` signed the person in, but the pending link was too old
+        - `?error=OAUTH_DENIED` or `?error=OAUTH_FAILED` on the page the person came from: `/login` for `signin` and `reauthenticate`, `/account` for `link`, `/link` for `confirm-link`
+        - `/account?error=IDENTITY_IN_USE` for `link`, and for `confirm-link` when the waiting provider was connected elsewhere meanwhile
+        - `/account?error=OAUTH_FAILED` for `confirm-link` when the account already has another one of that provider
+        - `/login?error=IDENTITY_NOT_LINKED` for `reauthenticate`, `/link?error=IDENTITY_NOT_LINKED` for `confirm-link`: this provider account is not connected to the expected account
+        - `/login?error=PHONE_REQUIRED` for `signin`, `/account?error=PHONE_REQUIRED` for `link`: Telegram gave no phone number; nothing was created or connected
+      parameters:
+        - $ref: '#/components/parameters/Provider'
+        - { name: code, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - { name: error, in: query, schema: { type: string } }
+      responses:
+        '303':
+          description: Redirect into the app
+          headers:
+            Location: { schema: { type: string } }
+
+  /identity-links/current:
+    get:
+      tags: [oauth]
+      operationId: getPendingLink
+      summary: The provider waiting to be linked in this browser
+      description: Kept for 10 minutes in the HttpOnly cookie `pending_link`. Completed only by a sign-in started on the page `/link`. The answer does not tell how the existing account signs in.
+      responses:
+        '200':
+          description: Pending link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PendingLink' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [oauth]
+      operationId: cancelPendingLink
+      summary: Forget the pending link
+      responses:
+        '204': { description: Forgotten }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /me:
+    get:
+      tags: [me]
+      operationId: getMe
+      summary: The signed-in account
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    patch:
+      tags: [me]
+      operationId: updateMe
+      summary: Change the name
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeUpdate' }
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: '`ACCOUNT_CHANGED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+    delete:
+      tags: [me]
+      operationId: deleteMe
+      summary: Delete the account and its personal data; needs a recent sign-in
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '204': { description: Deleted, session cookie cleared }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: '`ACCOUNT_CHANGED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /me/password:
+    put:
+      tags: [me]
+      operationId: setPassword
+      summary: Set or change the password, close the other sessions; needs a recent sign-in
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordSet' }
+      responses:
+        '204': { description: Saved }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: '`ACCOUNT_CHANGED`, `EMAIL_NOT_VERIFIED`: a password needs a confirmed email'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /me/identities/{provider}:
+    delete:
+      tags: [me]
+      operationId: deleteIdentity
+      summary: Disconnect a provider; needs a recent sign-in
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Provider'
+      responses:
+        '204': { description: Disconnected }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`ACCOUNT_CHANGED`, `LAST_SIGN_IN_METHOD`: the only way in cannot be disconnected'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /me/email-verifications:
+    post:
+      tags: [me]
+      operationId: createEmailVerification
+      summary: Send a code to add or confirm an email; needs a recent sign-in
+      description: Only for an account without a confirmed email. The answer is the same when another account owns the email.
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailVerificationCreate' }
+      responses:
+        '201':
+          description: Code sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailChallenge' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: '`ACCOUNT_CHANGED`, `EMAIL_ALREADY_VERIFIED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /me/email-verifications/{id}/codes:
+    post:
+      tags: [me]
+      operationId: resendEmailVerificationCode
+      summary: Send a new code, at most once in 60 seconds
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '201':
+          description: New code sent, the old one no longer works
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailChallenge' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`ACCOUNT_CHANGED`, or `TOO_MANY_CODES`: this challenge has no codes left, start again'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /me/email-verifications/{id}/confirmation:
+    post:
+      tags: [me]
+      operationId: confirmEmailVerification
+      summary: Check the code and confirm the email
+      security: [{ session: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CodeSubmit' }
+      responses:
+        '200':
+          description: Email confirmed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400':
+          description: '`VALIDATION_FAILED`, `INVALID_CODE` or `CODE_EXPIRED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`ACCOUNT_CHANGED`, `EMAIL_TAKEN`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AccountId:
+      name: X-Account-Id
+      in: header
+      required: true
+      description: Id of the account the page shows
+      schema: { type: string, format: uuid }
+    Provider:
+      name: provider
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Provider' }
+
+  responses:
+    BadRequest:
+      description: '`VALIDATION_FAILED`, or `PASSWORD_TOO_COMMON` where a new password is set'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: '`UNAUTHENTICATED`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: '`FORBIDDEN_ORIGIN`, or `REAUTHENTICATION_REQUIRED` where a recent sign-in is needed'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: '`NOT_FOUND`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Busy:
+      description: '`SERVICE_BUSY`: too many passwords are being checked at once'
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooManyRequests:
+      description: '`TOO_MANY_ATTEMPTS`'
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Provider:
+      type: string
+      enum: [google, facebook, telegram]
+
+    Password:
+      type: string
+      description: Length is counted in characters, not bytes
+      minLength: 8
+      maxLength: 128
+
+    Email:
+      type: string
+      maxLength: 254
+      example: ism@misol.uz
+
+    FullName:
+      type: string
+      description: Trimmed before the length check
+      minLength: 1
+      maxLength: 100
+
+    SignupCreate:
+      type: object
+      required: [fullName, email, password]
+      properties:
+        fullName: { $ref: '#/components/schemas/FullName' }
+        email: { $ref: '#/components/schemas/Email' }
+        password: { $ref: '#/components/schemas/Password' }
+
+    SessionCreate:
+      type: object
+      required: [email, password]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+        password: { type: string, minLength: 1, maxLength: 128 }
+        completesPendingLink: { type: boolean, default: false, description: Sent by the page /link only }
+
+    CodeSubmit:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, pattern: '^[0-9]{6}$' }
+
+    PasswordResetCreate:
+      type: object
+      required: [email]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+
+    PasswordResetComplete:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 128 }
+        password: { $ref: '#/components/schemas/Password' }
+
+    PasswordSet:
+      type: object
+      required: [password]
+      properties:
+        password: { $ref: '#/components/schemas/Password' }
+
+    EmailVerificationCreate:
+      type: object
+      required: [email]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+
+    MeUpdate:
+      type: object
+      required: [fullName]
+      properties:
+        fullName: { $ref: '#/components/schemas/FullName' }
+
+    EmailChallenge:
+      type: object
+      description: A code sent to an email
+      required: [id, email, expiresAt, resendAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        expiresAt: { type: string, format: date-time }
+        resendAt: { type: string, format: date-time, description: A new code can be asked for from this moment }
+
+    Identity:
+      type: object
+      required: [provider, email, phone, connectedAt]
+      properties:
+        provider: { $ref: '#/components/schemas/Provider' }
+        email: { type: string, nullable: true, description: The email the provider gave; Telegram never gives one }
+        phone: { type: string, nullable: true, example: '+998901234567', description: 'The confirmed number Telegram gave, E.164; always there for `telegram`, null for the others' }
+        connectedAt: { type: string, format: date-time }
+
+    Me:
+      type: object
+      required: [id, fullName, email, isEmailVerified, hasPassword, identities, recentSignInUntil]
+      properties:
+        id: { type: string, format: uuid }
+        fullName: { type: string }
+        email: { type: string, nullable: true }
+        isEmailVerified: { type: boolean }
+        hasPassword: { type: boolean }
+        recentSignInUntil:
+          type: string
+          format: date-time
+          description: Until this moment operations that need a recent sign-in are allowed; may be in the past
+        identities:
+          type: array
+          items: { $ref: '#/components/schemas/Identity' }
+
+    PendingLink:
+      type: object
+      required: [provider, email]
+      properties:
+        provider: { $ref: '#/components/schemas/Provider' }
+        email: { type: string }
+
+    ErrorCode:
+      type: string
+      description: |
+        Stable codes. Those from `OAUTH_DENIED` down appear only in the `error` query parameter of redirects.
+      enum:
+        - VALIDATION_FAILED
+        - PASSWORD_TOO_COMMON
+        - INVALID_CREDENTIALS
+        - INVALID_CODE
+        - CODE_EXPIRED
+        - INVALID_RESET_TOKEN
+        - UNAUTHENTICATED
+        - REAUTHENTICATION_REQUIRED
+        - FORBIDDEN_ORIGIN
+        - NOT_FOUND
+        - EMAIL_TAKEN
+        - EMAIL_NOT_VERIFIED
+        - EMAIL_ALREADY_VERIFIED
+        - LAST_SIGN_IN_METHOD
+        - TOO_MANY_ATTEMPTS
+        - TOO_MANY_CODES
+        - ACCOUNT_CHANGED
+        - SERVICE_BUSY
+        - INTERNAL_ERROR
+        - OAUTH_DENIED
+        - OAUTH_FAILED
+        - PROVIDER_UNAVAILABLE
+        - IDENTITY_IN_USE
+        - IDENTITY_NOT_LINKED
+        - LINK_EXPIRED
+        - PHONE_REQUIRED
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { $ref: '#/components/schemas/ErrorCode' }
+        message: { type: string, description: For developers, not shown to people }
+        field:
+          type: string
+          enum: [fullName, email, password, code]
+          description: With `VALIDATION_FAILED`, the field that was refused, when it is one of these

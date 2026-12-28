@@ -1,0 +1,188 @@
+import type { DictionaryType } from '@/i18n/ru';
+
+export const uz: DictionaryType = {
+  language: 'Til',
+  loading: 'Yuklanmoqda…',
+  retry: 'Qayta urinish',
+  cancel: 'Bekor qilish',
+  save: 'Saqlash',
+  minutes: (count) => `${count} daqiqa`,
+  hours: (count) => `${count} soat`,
+  seconds: (count) => `${count} soniya`,
+
+  slogan: 'Toʻrt yoʻl, bitta hisob',
+  sloganText: 'Google, Facebook, Telegram yoki email. Qaysi biri qulay boʻlsa, oʻsha bilan kiring.',
+
+  fullName: 'Ism',
+  email: 'Email',
+  emailPlaceholder: 'ism@misol.uz',
+  password: 'Parol',
+  newPassword: 'Yangi parol',
+  confirmPassword: 'Parolni takrorlang',
+  passwordHint: 'Kamida 8 ta belgi. Uzun ibora qisqa murakkab paroldan yaxshi.',
+  showPassword: 'Parolni koʻrsatish',
+  hidePassword: 'Parolni yashirish',
+  showConfirmation: 'Takroriy parolni koʻrsatish',
+  hideConfirmation: 'Takroriy parolni yashirish',
+
+  continueWith: '{provider} bilan davom etish',
+  orWithEmail: 'yoki email bilan',
+  consent: 'Davom etsangiz, {terms} va {privacy}ga rozi boʻlasiz.',
+  consentTerms: 'foydalanish shartlari',
+  consentPrivacy: 'maxfiylik siyosati',
+
+  loginTitle: 'Hisobingizga kiring',
+  reauthenticationTitle: 'Qayta kiring',
+  reauthenticationText:
+    'Bu amal uchun yaqinda kirgan boʻlish kerak. Davom etish uchun hisobingizga qayta kiring.',
+  reauthenticationWhich: 'Hisobingiz: {account}',
+  signInWithAnother: 'Boshqa hisobga kirish',
+  signIn: 'Kirish',
+  forgotPassword: 'Parolni unutdingizmi?',
+  noAccount: 'Hisobingiz yoʻqmi?',
+  toRegister: 'Roʻyxatdan oʻting',
+  backToAccount: 'Hisobga qaytish',
+
+  registerTitle: 'Hisob oching',
+  signUp: 'Roʻyxatdan oʻtish',
+  hasAccount: 'Hisobingiz bormi?',
+  toLogin: 'Kiring',
+
+  codeTitle: 'Emailingizni tasdiqlang',
+  codeText: '{email} manziliga 6 xonali kod yubordik. Kod 10 daqiqa amal qiladi.',
+  code: 'Kod',
+  confirm: 'Tasdiqlash',
+  resendWait:
+    'Kod kelmadimi? Yangisini {time} dan keyin soʻrash mumkin. Spam papkasini ham tekshiring.',
+  resendHint: 'Kod kelmadimi? Spam papkasini tekshiring yoki yangisini soʻrang.',
+  resend: 'Yangi kod yuborish',
+  codeResent: 'Yangi kod yuborildi. Eskisi endi ishlamaydi.',
+  changeEmail: 'Emailni oʻzgartirish',
+  startAgain: 'Boshidan boshlash',
+
+  forgotTitle: 'Parolni tiklash',
+  forgotText: 'Emailingizni yozing, yangi parol oʻrnatish havolasini yuboramiz.',
+  sendLink: 'Havola yuborish',
+  backToLogin: 'Kirishga qaytish',
+  sentTitle: 'Xatni tekshiring',
+  sentText: 'Agar bu email bilan hisob boʻlsa, unga havola yubordik. Havola 30 daqiqa amal qiladi.',
+
+  resetTitle: 'Yangi parol oʻrnating',
+  resetText: 'Saqlangach, boshqa qurilmalardagi sessiyalar yopiladi.',
+  savePassword: 'Parolni saqlash',
+  resetInvalidTitle: 'Havola ishlamaydi',
+  requestNewLink: 'Yangi havola soʻrash',
+
+  linkTitle: 'Bu email bilan hisob bor',
+  linkText:
+    '{email} avval roʻyxatdan oʻtgan. {provider}ni ulash uchun hisob sizniki ekanini tasdiqlang: avval qanday kirgan boʻlsangiz, shunday kiring.',
+  linkSubmit: '{provider}ni ulash',
+  linkConfirmWith: '{provider} bilan tasdiqlash',
+  linkExpiredTitle: 'Ulash yakunlanmadi',
+  linkExpiredText: 'Tasdiqlash vaqti tugadi. Hisobingizga kirib, qayta urinib koʻring.',
+  or: 'yoki',
+  chooseAnotherMethod: 'Boshqa usulni tanlash',
+
+  accountTitle: 'Hisob',
+  noEmail: 'Email kiritilmagan',
+  emailUnconfirmed: '{email}, tasdiqlanmagan',
+  editName: 'Ismni oʻzgartirish',
+  methodsTitle: 'Kirish usullari',
+  emailAndPassword: 'Email va parol',
+  notConnected: 'Ulanmagan',
+  connected: 'Ulangan',
+  connect: 'Ulash',
+  connectProvider: '{provider}ni ulash',
+  disconnect: 'Uzish',
+  disconnectProvider: '{provider}ni uzish',
+  lastMethod: 'Bu yagona kirish usuli. Uni uzish uchun avval boshqasini qoʻshing.',
+  passwordNotSet: 'Parol oʻrnatilmagan',
+  passwordNeedsEmail: 'Parol oʻrnatish uchun avval emailni tasdiqlang.',
+  addEmail: 'Email qoʻshish',
+  confirmEmail: 'Emailni tasdiqlash',
+  setPassword: 'Parol oʻrnatish',
+  change: 'Oʻzgartirish',
+  changePassword: 'Parolni oʻzgartirish',
+  signOut: 'Chiqish',
+
+  deleteAccount: 'Hisobni oʻchirish',
+  deleteAccountText: 'Ism, email, telefon raqami va ulangan usullar butunlay oʻchiriladi.',
+  deleteTitle: 'Hisobni oʻchirasizmi?',
+  deleteText:
+    'Ism, email, telefon raqami, parol va ulangan usullar darhol oʻchiriladi. Buni ortga qaytarib boʻlmaydi.',
+  deleteWhich: 'Oʻchiriladigan hisob: {account}',
+  deleteConfirm: 'Ha, oʻchirish',
+
+  addEmailTitle: 'Email qoʻshing',
+  confirmEmailTitle: 'Emailingizni tasdiqlang',
+  emailText:
+    'Shu manzilga kod yuboramiz. Email tasdiqlangach, parol oʻrnatish va hisobni tiklash mumkin boʻladi.',
+  sendCode: 'Kod yuborish',
+
+  notFoundTitle: 'Sahifa topilmadi',
+  notFoundText: 'Manzil notoʻgʻri yozilgan yoki sahifa olib tashlangan boʻlishi mumkin.',
+  toHome: 'AuthBridge ga oʻtish',
+  failedTitle: 'Sahifani ochib boʻlmadi',
+
+  notices: {
+    passwordSaved: 'Parol saqlandi. Boshqa qurilmalardagi sessiyalar yopildi.',
+    emailConfirmed: 'Email tasdiqlandi.',
+    googleConnected: 'Google ulandi. Endi u bilan ham kirishingiz mumkin.',
+    facebookConnected: 'Facebook ulandi. Endi u bilan ham kirishingiz mumkin.',
+    telegramConnected: 'Telegram ulandi. Endi u bilan ham kirishingiz mumkin.',
+    methodDisconnected: 'Kirish usuli uzildi.',
+    nameSaved: 'Ism saqlandi.',
+    accountDeleted: 'Hisob oʻchirildi.',
+  },
+
+  fieldErrors: {
+    REQUIRED: 'Bu maydonni toʻldiring.',
+    INVALID_FULL_NAME: 'Bu ism qabul qilinmadi. Uni tekshiring: oddiy harflar kerak.',
+    INVALID_EMAIL: 'Manzilni tekshiring: u ism@misol.uz koʻrinishida boʻladi.',
+    FULL_NAME_TOO_LONG: 'Ism 100 ta belgidan oshmasligi kerak.',
+    PASSWORD_LENGTH: 'Parol 8 tadan 128 tagacha belgi boʻlishi kerak.',
+    INVALID_PASSWORD:
+      'Bu parol toʻgʻri kelmaydi: 8 tadan 128 tagacha belgi kerak, faqat boʻsh joylar emas.',
+    PASSWORD_MISMATCH: 'Parollar bir xil emas.',
+    CODE_INCOMPLETE: 'Xatdagi 6 ta raqamni kiriting.',
+  },
+
+  tooManyAttempts: 'Urinishlar juda koʻp. {wait}dan keyin qayta urinib koʻring.',
+
+  errors: {
+    VALIDATION_FAILED: 'Maʼlumotlar qabul qilinmadi. Maydonlarni tekshirib, qayta yuboring.',
+    PASSWORD_TOO_COMMON: 'Bu parol juda keng tarqalgan. Boshqasini oʻylab toping.',
+    INVALID_CREDENTIALS: 'Email yoki parol notoʻgʻri. Qayta urinib koʻring yoki parolni tiklang.',
+    INVALID_CODE: 'Kod notoʻgʻri. Xatni tekshirib, qayta kiriting.',
+    CODE_EXPIRED: 'Bu kod endi ishlamaydi. Yangisini soʻrang.',
+    TOO_MANY_CODES:
+      'Bu urinishda yangi kod yuborilmaydi. Oxirgi kodni kiriting yoki boshidan boshlang.',
+    INVALID_RESET_TOKEN: 'Havola eskirgan yoki ishlatib boʻlingan. Yangisini soʻrang.',
+    UNAUTHENTICATED: 'Sessiya tugagan. Davom etish uchun hisobingizga kiring.',
+    REAUTHENTICATION_REQUIRED: 'Davom etish uchun hisobingizga qayta kiring.',
+    ACCOUNT_CHANGED: 'Bu brauzerda endi boshqa hisob ochiq. Hech narsa oʻzgarmadi.',
+    FORBIDDEN_ORIGIN: 'Soʻrov qabul qilinmadi. Sahifani yangilab, qayta urinib koʻring.',
+    NOT_FOUND: 'Bu soʻrov eskirgan. Boshidan boshlang.',
+    EMAIL_TAKEN:
+      'Bu email boshqa hisobda tasdiqlangan. Oʻsha hisobga kiring yoki boshqa email yozing.',
+    EMAIL_NOT_VERIFIED: 'Parol oʻrnatish uchun avval emailni tasdiqlang.',
+    EMAIL_ALREADY_VERIFIED: 'Bu hisobning emaili allaqachon tasdiqlangan.',
+    LAST_SIGN_IN_METHOD: 'Bu yagona kirish usuli. Uni uzish uchun avval boshqasini qoʻshing.',
+    TOO_MANY_ATTEMPTS: 'Urinishlar juda koʻp. Birozdan keyin qayta urinib koʻring.',
+    SERVICE_BUSY: 'Hozir soʻrovlar juda koʻp. Bir necha soniyadan keyin qayta urinib koʻring.',
+    INTERNAL_ERROR: 'Bizda xatolik yuz berdi. Birozdan keyin qayta urinib koʻring.',
+    OAUTH_DENIED: 'Ruxsat berilmadi. Qayta urinib koʻring yoki boshqa usulni tanlang.',
+    OAUTH_FAILED:
+      'Google, Facebook yoki Telegram orqali kirish yakunlanmadi. Qayta urinib koʻring.',
+    PROVIDER_UNAVAILABLE: 'Bu usul hozir ishlamayapti. Boshqasini tanlang.',
+    PHONE_REQUIRED:
+      'Telegram bilan kirish uchun telefon raqami kerak. Qayta urinib koʻring va raqamni ulashishga ruxsat bering.',
+    IDENTITY_IN_USE: 'Bu Google, Facebook yoki Telegram hisobi boshqa AuthBridge hisobiga ulangan.',
+    IDENTITY_NOT_LINKED:
+      'Bu Google, Facebook yoki Telegram hisobi sizning hisobingizga ulanmagan. Ulangan hisobni tanlang.',
+    LINK_EXPIRED:
+      'Tasdiqlash vaqti tugadi, usul ulanmadi. Uni hisob sahifasidagi “Kirish usullari” boʻlimida ulash mumkin.',
+    NETWORK_ERROR: 'Server bilan aloqa yoʻq. Internetni tekshirib, qayta urinib koʻring.',
+    TIMEOUT: 'Server oʻz vaqtida javob bermadi. Qayta urinib koʻring.',
+  },
+};

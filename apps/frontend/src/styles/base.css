@@ -1,0 +1,323 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--text);
+  font:
+    500 16px/1.5 'Onest Variable',
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  /* Smaller at 320px, so that "конфиденциальности" still fits on a line. */
+  font-size: clamp(26px, 8vw, 30px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* The title takes the focus after a page change; it is not a control. */
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  margin-bottom: var(--gap-sm);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+a {
+  color: var(--primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+b {
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pylon);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- forms ---------- */
+
+form,
+.stack {
+  display: grid;
+  gap: var(--gap-md);
+}
+
+.field {
+  display: grid;
+  gap: var(--gap-xs);
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--gap-sm);
+}
+
+/* Tall enough for a finger without moving the label away from its field. */
+.row a {
+  min-height: var(--touch);
+  margin: -10px 0;
+  padding: 11px 0;
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+input {
+  width: 100%;
+  height: var(--control);
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+input:read-only {
+  background: var(--page);
+}
+
+input[aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+
+/* The spacing after the last digit is balanced by the padding on the left. */
+input.code {
+  height: 64px;
+  padding: 0 0 0 0.5em;
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.password {
+  position: relative;
+  display: block;
+}
+
+.password input {
+  padding-right: 52px;
+}
+
+.password button {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.password button:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+
+/* The browser's own eye would be a second one. */
+.password input::-ms-reveal {
+  display: none;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- buttons and links ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-sm);
+  min-height: var(--control);
+  padding: 8px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--primary-hover);
+}
+
+.button.outline {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.button.outline:hover {
+  background: var(--soft);
+}
+
+.button.outline.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.button.outline.danger:hover {
+  background: var(--danger-soft);
+}
+
+.button.small {
+  min-height: var(--touch);
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button:disabled:hover {
+  background: var(--primary);
+}
+
+.button.outline:disabled:hover {
+  background: var(--surface);
+}
+
+.button svg {
+  flex: none;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--gap-lg);
+  font-size: 15px;
+}
+
+.links.muted {
+  gap: 0 var(--gap-xs);
+}
+
+.links a,
+.links .link-button {
+  min-height: var(--touch);
+  padding: 10px 0;
+}
+
+.providers {
+  display: grid;
+  gap: var(--gap-sm);
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---------- messages ---------- */
+
+.alert,
+.note {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.alert {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.note {
+  background: var(--ok-soft);
+  color: var(--ok);
+}

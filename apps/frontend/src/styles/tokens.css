@@ -1,0 +1,62 @@
+/* The values of DESIGN.md. Colours are written only here. */
+:root {
+  --page: #edf2f3;
+  --surface: #ffffff;
+  --text: #0f2a32;
+  --muted: #4f646c;
+  --line: #cfdade;
+  --line-strong: #6f858d;
+  --primary: #0e4a57;
+  --primary-hover: #0a3843;
+  --primary-text: #ffffff;
+  --soft: #dfeaed;
+  --danger: #a9172b;
+  --danger-soft: #fbe7ea;
+  --ok: #14613a;
+  --ok-soft: #def0e6;
+
+  /* The illustration: only the water changes with the theme. */
+  --water: #0c3b46;
+  --water-deep: #082c35;
+  --cable: #7fa9b3;
+  --cable-strong: #ffffff;
+  --deck: #dbe8eb;
+  --badge-icon: #0e4a57;
+  --pylon: #e2582c;
+  --scene-text: #ffffff;
+  --scene-muted: #bdd3d9;
+
+  --radius: 12px;
+  --radius-list: 16px;
+  --control: 48px;
+  --touch: 44px;
+
+  --gap-xs: 6px;
+  --gap-sm: 12px;
+  --gap-md: 16px;
+  --gap-lg: 24px;
+  --gap-xl: 32px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0a1a1f;
+    --surface: #11262d;
+    --text: #e8f0f2;
+    --muted: #a0b5bc;
+    --line: #28414a;
+    --line-strong: #6d8790;
+    --primary: #93d1de;
+    --primary-hover: #b3e0ea;
+    --primary-text: #06232b;
+    --soft: #1b363f;
+    --danger: #ff9ba6;
+    --danger-soft: #3a1c23;
+    --ok: #72d3a0;
+    --ok-soft: #15352a;
+    --water: #0d2f38;
+    --water-deep: #09232a;
+  }
+}

@@ -1,0 +1,29 @@
+name: authbridge
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: authbridge
+      POSTGRES_PASSWORD: authbridge
+      POSTGRES_DB: authbridge
+    ports:
+      # 5434 on the host, so that a PostgreSQL already on 5432 is not in the way.
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U authbridge -d authbridge']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # Catches outgoing email: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  postgres-data:

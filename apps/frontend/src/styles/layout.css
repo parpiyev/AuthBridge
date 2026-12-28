@@ -1,0 +1,249 @@
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  color: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.languages {
+  display: flex;
+}
+
+.languages button {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.languages button[aria-pressed='true'] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.heading {
+  display: grid;
+  gap: 8px;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+/* ---------- the bridge beside the form ---------- */
+
+.shell {
+  display: grid;
+  grid-template: 136px 1fr / minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.scene {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--water);
+  color: var(--scene-text);
+}
+
+/* A fixed size keeps the badges inside the strip at every width. */
+.bridge {
+  position: absolute;
+  top: -187px;
+  left: calc(50% - 240px);
+  width: 480px;
+  height: 415px;
+  overflow: visible;
+}
+
+.badge-icon {
+  color: var(--badge-icon);
+}
+
+.scene-text {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+  padding: 20px;
+  background: var(--surface);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-lg);
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  padding: 12px 0 32px;
+}
+
+/* On a short phone the picture and the gaps give way, so that the form starts higher. */
+@media (max-width: 1023px) and (max-height: 700px) {
+  .shell {
+    grid-template-rows: 80px 1fr;
+  }
+
+  .bridge {
+    top: -239px;
+  }
+
+  .panel,
+  .content {
+    gap: var(--gap-md);
+  }
+
+  .panel {
+    padding-top: 12px;
+  }
+
+  .content {
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    grid-template: 1fr / minmax(0, 1.1fr) minmax(480px, 1fr);
+  }
+
+  .bridge {
+    top: 104px;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Beside a long form a taller bridge would push the badges out of the sides. */
+    max-height: 150cqw;
+  }
+
+  .scene-text {
+    position: absolute;
+    top: 44px;
+    left: 48px;
+    display: grid;
+    gap: var(--gap-sm);
+    max-width: 420px;
+  }
+
+  .scene-text strong {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .scene-text span {
+    color: var(--scene-muted);
+    font-size: 17px;
+  }
+
+  .panel {
+    padding: 28px 40px;
+  }
+}
+
+/* ---------- account and documents ---------- */
+
+.page {
+  display: grid;
+  gap: var(--gap-xl);
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 20px 56px;
+}
+
+.page-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-xl);
+}
+
+/* Fields wider than a form column are harder to scan. */
+.narrow {
+  width: 100%;
+  max-width: 400px;
+}
+
+.methods {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-list);
+  background: var(--surface);
+  list-style: none;
+}
+
+/* On a narrow screen a long button moves under its text. */
+.methods li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm) 14px;
+  padding: 16px;
+}
+
+.methods li + li {
+  border-top: 1px solid var(--line);
+}
+
+.method-icon {
+  display: flex;
+  flex: none;
+}
+
+.method {
+  display: grid;
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.method .alert {
+  margin-top: 8px;
+}
+
+.legal h2 {
+  margin: var(--gap-xl) 0 var(--gap-sm);
+}
+
+.legal p,
+.legal ul,
+.legal ol {
+  margin: 0 0 var(--gap-md);
+}
+
+.legal ul,
+.legal ol {
+  padding-left: 24px;
+}
+
+.legal li + li {
+  margin-top: var(--gap-xs);
+}

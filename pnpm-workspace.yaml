@@ -1,0 +1,10 @@
+packages:
+  - apps/frontend
+  - packages/*
+
+engineStrict: true
+allowBuilds:
+  esbuild: true
+  msw: false
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/onest@6.0.1'

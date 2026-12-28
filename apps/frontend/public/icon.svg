@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" stroke-linecap="round">
+  <style>
+    .cable { stroke: #0f2a32; }
+    @media (prefers-color-scheme: dark) { .cable { stroke: #e8f0f2; } }
+  </style>
+  <path class="cable" d="M14 4 3 21M14 4l-6 17M14 4l6 17M14 4l11 17" stroke-width="1.6" />
+  <path class="cable" d="M2 21h24" stroke-width="2.4" />
+  <path d="M14 3v22" stroke="#e2582c" stroke-width="3" />
+</svg>
