@@ -14,8 +14,6 @@ import (
 	"authbridge/backend/internal/infrastructure/oauth"
 )
 
-// The rows of the table in docs/tz.md 3.4.
-
 func TestOAuthNewAccount(t *testing.T) {
 	t.Parallel()
 	a := newApp(t)

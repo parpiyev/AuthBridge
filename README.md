@@ -25,8 +25,6 @@ Telegram works through its official OpenID Connect sign-in and your own bot. It 
 - OAuth uses the authorization code flow with PKCE, a `state` bound to the browser, and ID token verification.
 - Sign-in, codes and password resets are rate limited, and answers do not reveal whether an email is registered.
 
-The internal review and the state of its findings are in [docs/security-review.md](docs/security-review.md). It is not an independent audit.
-
 ## Quick start
 
 You need Go 1.27, Node.js 22.12 or newer, pnpm 12 and Docker.
@@ -72,7 +70,7 @@ Never commit `.env`. It is in `.gitignore`.
 apps/backend/            Go API: chi, pgx, sqlc, goose
 apps/frontend/           React 19, Vite, TypeScript, plain CSS
 packages/api-contract/   openapi.yaml, the only source of request and response types
-docs/                    specification, key setup, legal texts, reviews
+docs/                    key setup, legal texts
 docker/                  local containers, nginx configuration for the built site
 scripts/                 development scripts
 ```
@@ -81,13 +79,9 @@ The API contract is written first, and both the Go and the TypeScript types are 
 
 ## Documentation
 
-The specification and the reviews are in Uzbek.
-
-- [Specification](docs/tz.md)
 - Getting the Google, Facebook and Telegram keys: [English](docs/oauth-setup.en.md), [Russian](docs/oauth-setup.ru.md), [Uzbek](docs/oauth-setup.uz.md)
 - [API contract](packages/api-contract/openapi.yaml)
-- [Design system](apps/frontend/DESIGN.md) (English)
-- [Privacy policy, data deletion and terms](docs/legal/README.md), in three languages
+- [Privacy policy, data deletion and terms](docs/legal), in three languages
 
 ## Before production
 
